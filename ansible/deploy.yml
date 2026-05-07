@@ -1,0 +1,24 @@
+---
+- name: Deploy Flask app to Kubernetes
+  hosts: local
+  vars:
+    image: "{{ image }}"
+  tasks:
+    - name: Create namespace if not exists
+      command: kubectl create namespace flask-app --dry-run=client -o yaml
+      register: ns_yaml
+
+    - name: Apply namespace
+      shell: kubectl create namespace flask-app --dry-run=client -o yaml | kubectl apply -f -
+
+    - name: Apply Kubernetes deployment with image
+      shell: >
+        sed 's|DOCKER_IMAGE_PLACEHOLDER|{{ image }}|g'
+        /var/jenkins_home/workspace/flask-devops-pipeline/k8s/deployment.yml
+        | kubectl apply -f -
+
+    - name: Wait for deployment rollout
+      command: >
+        kubectl rollout status deployment/flask-app
+        --namespace=flask-app
+        --timeout=120s
