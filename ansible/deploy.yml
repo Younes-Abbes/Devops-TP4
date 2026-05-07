@@ -13,8 +13,7 @@
 
     - name: Apply Kubernetes deployment with image
       shell: >
-        sed 's|DOCKER_IMAGE_PLACEHOLDER|{{ image }}|g'
-        /var/jenkins_home/workspace/flask-devops-pipeline/k8s/deployment.yml
+        sed 's|DOCKER_IMAGE_PLACEHOLDER|{{ image }}|g' ../k8s/deployment.yml
         | kubectl apply -f -
 
     - name: Wait for deployment rollout
